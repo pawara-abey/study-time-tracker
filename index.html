@@ -1,0 +1,364 @@
+﻿<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101114">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Study Time Tracker</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+  <script>
+    // Apply saved theme before first paint (prevents a white flash)
+    try {
+      var d = JSON.parse(localStorage.getItem("studyTracker.v1"));
+      if (d && d.settings && d.settings.theme) document.documentElement.dataset.theme = d.settings.theme;
+    } catch (e) {}
+  </script>
+</head>
+<body>
+
+<!-- ===== Icon sprite (offline, no external library) ===== -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="i-timer" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></symbol>
+  <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></symbol>
+  <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></symbol>
+  <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 22c4 0 7-3 7-7 0-3-2-5-3-7-1 2-2 3-3 3 0-3-1-6-4-9-1 4-4 6-4 12 0 4 3 8 7 8z"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15V3M7 8l5-5 5 5M4 21h16"/></symbol>
+</svg>
+
+<div class="app">
+
+  <!-- ===== Top bar ===== -->
+  <header class="topbar">
+    <div>
+      <p class="eyebrow" id="todayLabel">Today</p>
+      <h1>Study Tracker</h1>
+    </div>
+    <button class="icon-btn" id="themeToggle" type="button" aria-label="Toggle theme">
+      <svg class="ic ic-moon"><use href="#i-moon"/></svg>
+      <svg class="ic ic-sun"><use href="#i-sun"/></svg>
+    </button>
+  </header>
+
+  <main>
+
+    <!-- ================= HOME ================= -->
+    <section class="view" id="home">
+      <div class="card hero">
+        <div class="ring-wrap">
+          <svg class="ring" viewBox="0 0 120 120">
+            <circle class="ring-bg" cx="60" cy="60" r="52"/>
+            <circle class="ring-fg" id="ringFg" cx="60" cy="60" r="52"/>
+          </svg>
+          <div class="ring-text">
+            <strong id="homePercent">0%</strong>
+            <span>of target</span>
+          </div>
+        </div>
+        <div class="hero-info">
+          <p class="muted">Studied today</p>
+          <h2 id="homeStudied">0 min</h2>
+          <p class="muted">Target <b id="homeTarget">--</b></p>
+          <p class="muted">Remaining <b id="homeRemaining">--</b></p>
+        </div>
+      </div>
+
+      <div class="banner" id="goalMessage" hidden></div>
+
+      <div class="grid-3">
+        <div class="card stat"><span class="muted">Sessions</span><strong id="homeSessions">0</strong></div>
+        <div class="card stat"><span class="muted">Subjects</span><strong id="homeSubjects">0</strong></div>
+        <div class="card stat streak"><span class="muted">Streak</span>
+          <strong><svg class="ic sm"><use href="#i-flame"/></svg> <span id="homeStreak">0</span></strong></div>
+      </div>
+
+      <a class="btn primary block" href="#timer"><svg class="ic"><use href="#i-play"/></svg> Start studying</a>
+
+      <div class="section-head">
+        <h3>Today's sessions</h3>
+        <button class="link-btn" type="button" data-action="add-session">+ Add manually</button>
+      </div>
+      <div class="list" id="homeSessionList"></div>
+    </section>
+
+    <!-- ================= TIMER ================= -->
+    <section class="view" id="timer">
+      <div class="card timer-card">
+        <label class="field">
+          <span>Subject</span>
+          <select id="timerSubject"></select>
+        </label>
+
+        <div class="timer-display" id="timerDisplay">00:00:00</div>
+        <div class="status" id="timerStatus"><i></i><span>Ready</span></div>
+
+        <div class="timer-actions">
+          <button class="btn primary" id="btnStart" type="button"><svg class="ic"><use href="#i-play"/></svg> Start</button>
+          <button class="btn" id="btnPause" type="button" hidden><svg class="ic"><use href="#i-pause"/></svg> Pause</button>
+          <button class="btn" id="btnResume" type="button" hidden><svg class="ic"><use href="#i-play"/></svg> Resume</button>
+          <button class="btn danger" id="btnStop" type="button" hidden><svg class="ic"><use href="#i-stop"/></svg> Stop</button>
+          <button class="btn ghost" id="btnReset" type="button" hidden><svg class="ic"><use href="#i-reset"/></svg> Reset</button>
+        </div>
+      </div>
+
+      <div class="card compact">
+        <p class="muted">Forgot to start the timer?</p>
+        <button class="btn" type="button" data-action="add-session"><svg class="ic"><use href="#i-plus"/></svg> Add session manually</button>
+      </div>
+    </section>
+
+    <!-- ================= HISTORY ================= -->
+    <section class="view" id="history">
+      <div class="segmented" id="historyTabs">
+        <button type="button" class="active" data-tab="sessions">Sessions</button>
+        <button type="button" data-tab="days">By day</button>
+        <button type="button" data-tab="calendar">Calendar</button>
+      </div>
+
+      <div class="card filters" id="historyFilters">
+        <input type="search" id="fSearch" placeholder="Search subject, note or date">
+        <div class="row">
+          <select id="fSubject"></select>
+          <select id="fRange">
+            <option value="all">All time</option>
+            <option value="today">Today</option>
+            <option value="week">This week</option>
+            <option value="month">This month</option>
+            <option value="custom">Custom range</option>
+          </select>
+        </div>
+        <div class="row" id="customRange" hidden>
+          <input type="date" id="fFrom" aria-label="From date">
+          <input type="date" id="fTo" aria-label="To date">
+        </div>
+        <div class="row">
+          <select id="fSort">
+            <option value="newest">Newest first</option>
+            <option value="oldest">Oldest first</option>
+          </select>
+          <div class="total-chip">Total: <b id="historyTotal">0 min</b></div>
+        </div>
+      </div>
+
+      <div id="tabSessions" class="tab"><div class="list" id="sessionList"></div></div>
+      <div id="tabDays" class="tab" hidden><div id="dayGroups"></div></div>
+
+      <div id="tabCalendar" class="tab" hidden>
+        <div class="card">
+          <div class="cal-head">
+            <button class="icon-btn" id="calPrev" type="button" aria-label="Previous month"><svg class="ic"><use href="#i-left"/></svg></button>
+            <h3 id="calTitle">Month</h3>
+            <button class="icon-btn" id="calNext" type="button" aria-label="Next month"><svg class="ic"><use href="#i-right"/></svg></button>
+          </div>
+          <div class="cal-week"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
+          <div class="cal-grid" id="calGrid"></div>
+        </div>
+        <div class="section-head"><h3 id="calDayTitle">Select a day</h3></div>
+        <div class="list" id="calDayList"></div>
+      </div>
+
+      <button class="fab" type="button" data-action="add-session" aria-label="Add session"><svg class="ic"><use href="#i-plus"/></svg></button>
+    </section>
+
+    <!-- ================= STATS ================= -->
+    <section class="view" id="stats">
+      <div class="segmented" id="statsTabs">
+        <button type="button" class="active" data-period="today">Today</button>
+        <button type="button" data-period="week">Week</button>
+        <button type="button" data-period="month">Month</button>
+      </div>
+
+      <div class="grid-2" id="statCards"></div>
+
+      <div class="card">
+        <h3>Daily study time</h3>
+        <div class="chart bars" id="chartDaily"></div>
+      </div>
+      <div class="card">
+        <h3>By subject</h3>
+        <div class="donut-row">
+          <div class="donut" id="chartDonut"></div>
+          <ul class="legend" id="chartLegend"></ul>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Weekly progress</h3>
+        <div class="chart bars" id="chartWeekly"></div>
+      </div>
+      <div class="card">
+        <h3>Monthly trend</h3>
+        <div class="chart bars" id="chartMonthly"></div>
+      </div>
+
+      <div class="card streak-card">
+        <h3>Study streak</h3>
+        <div class="grid-3">
+          <div class="stat"><strong id="stStreak">0</strong><span class="muted">Current</span></div>
+          <div class="stat"><strong id="stLongest">0</strong><span class="muted">Longest</span></div>
+          <div class="stat"><strong id="stDays">0</strong><span class="muted">Total days</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= SETTINGS ================= -->
+    <section class="view" id="settings">
+
+      <div class="card">
+        <h3>Daily target</h3>
+        <div class="chips" id="targetChips">
+          <button type="button" data-min="60">1h</button>
+          <button type="button" data-min="120">2h</button>
+          <button type="button" data-min="180">3h</button>
+          <button type="button" data-min="240">4h</button>
+          <button type="button" data-min="360">6h</button>
+        </div>
+        <div class="row">
+          <label class="field"><span>Hours</span><input type="number" id="targetH" min="0" max="23" inputmode="numeric"></label>
+          <label class="field"><span>Minutes</span><input type="number" id="targetM" min="0" max="59" inputmode="numeric"></label>
+        </div>
+        <button class="btn primary block" id="saveTarget" type="button">Save target</button>
+      </div>
+
+      <div class="card">
+        <h3>Preferences</h3>
+        <label class="field"><span>Theme</span>
+          <select id="setTheme"><option value="dark">Dark</option><option value="light">Light</option></select></label>
+        <label class="field"><span>Default subject</span><select id="setDefaultSubject"></select></label>
+        <label class="field"><span>Time format</span>
+          <select id="setTimeFormat"><option value="24">24-hour</option><option value="12">12-hour (AM/PM)</option></select></label>
+      </div>
+
+      <div class="card">
+        <div class="section-head tight"><h3>Subjects</h3>
+          <button class="link-btn" type="button" id="btnAddSubject">+ New</button></div>
+        <div class="list" id="subjectList"></div>
+      </div>
+
+      <div class="card">
+        <h3>Backup</h3>
+        <div class="row">
+          <button class="btn" id="btnExport" type="button"><svg class="ic"><use href="#i-download"/></svg> Export</button>
+          <button class="btn" id="btnImport" type="button"><svg class="ic"><use href="#i-upload"/></svg> Import</button>
+        </div>
+        <input type="file" id="importFile" accept="application/json,.json" hidden>
+      </div>
+
+      <div class="card danger-zone">
+        <h3>Danger zone</h3>
+        <p class="muted">This permanently deletes all subjects, sessions and settings from this device.</p>
+        <button class="btn danger block" id="btnReset2" type="button">Reset all data</button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===== Bottom navigation ===== -->
+  <nav class="bottom-nav" aria-label="Main">
+    <a href="#home"><svg class="ic"><use href="#i-home"/></svg><span>Home</span></a>
+    <a href="#timer"><svg class="ic"><use href="#i-timer"/></svg><span>Timer</span></a>
+    <a href="#history"><svg class="ic"><use href="#i-history"/></svg><span>History</span></a>
+    <a href="#stats"><svg class="ic"><use href="#i-chart"/></svg><span>Stats</span></a>
+    <a href="#settings"><svg class="ic"><use href="#i-settings"/></svg><span>Settings</span></a>
+  </nav>
+</div>
+
+<!-- ===== Session form (add / edit) ===== -->
+<dialog id="sessionDialog">
+  <form method="dialog" id="sessionForm" novalidate>
+    <h3 id="sessionDialogTitle">Add session</h3>
+    <label class="field"><span>Subject</span><select id="sSubject" required></select></label>
+    <div class="row">
+      <label class="field"><span>Hours</span><input type="number" id="sHours" min="0" max="24" value="0" inputmode="numeric"></label>
+      <label class="field"><span>Minutes</span><input type="number" id="sMinutes" min="0" max="59" value="0" inputmode="numeric"></label>
+    </div>
+    <label class="field"><span>Date</span><input type="date" id="sDate" required></label>
+    <div class="row">
+      <label class="field"><span>Start (optional)</span><input type="time" id="sStart"></label>
+      <label class="field"><span>End (optional)</span><input type="time" id="sEnd"></label>
+    </div>
+    <label class="field"><span>Note (optional)</span><textarea id="sNote" rows="2" maxlength="200"></textarea></label>
+    <p class="form-error" id="sessionError" hidden></p>
+    <div class="dialog-actions">
+      <button class="btn ghost" type="button" data-close>Cancel</button>
+      <button class="btn primary" type="submit" id="sessionSave">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- ===== Save finished timer ===== -->
+<dialog id="timerSaveDialog">
+  <form method="dialog" id="timerSaveForm">
+    <h3>Save this session?</h3>
+    <p class="muted" id="timerSaveSummary"></p>
+    <label class="field"><span>Note (optional)</span><textarea id="timerNote" rows="2" maxlength="200"></textarea></label>
+    <div class="dialog-actions">
+      <button class="btn danger ghost" type="button" id="timerDiscard">Discard</button>
+      <button class="btn ghost" type="button" data-close>Keep timer</button>
+      <button class="btn primary" type="submit">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- ===== Subject form ===== -->
+<dialog id="subjectDialog">
+  <form method="dialog" id="subjectForm" novalidate>
+    <h3 id="subjectDialogTitle">New subject</h3>
+    <label class="field"><span>Name</span><input type="text" id="subName" maxlength="40" required></label>
+    <div class="field"><span>Color</span><div class="swatches" id="subColors"></div></div>
+    <p class="form-error" id="subjectError" hidden></p>
+    <div class="dialog-actions">
+      <button class="btn ghost" type="button" data-close>Cancel</button>
+      <button class="btn primary" type="submit">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- ===== Generic confirm ===== -->
+<dialog id="confirmDialog">
+  <form method="dialog">
+    <h3 id="confirmTitle">Are you sure?</h3>
+    <p class="muted" id="confirmText"></p>
+    <div class="dialog-actions" id="confirmActions">
+      <button class="btn ghost" type="button" data-close>Cancel</button>
+      <button class="btn danger" type="button" id="confirmOk">Confirm</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- ===== Import options ===== -->
+<dialog id="importDialog">
+  <form method="dialog">
+    <h3>Import backup</h3>
+    <p class="muted" id="importSummary"></p>
+    <p class="muted"><b>Replace</b> deletes your current data and uses the backup.<br>
+       <b>Merge</b> keeps current data and adds only new items.</p>
+    <div class="dialog-actions col">
+      <button class="btn primary" type="button" id="importMerge">Merge with existing</button>
+      <button class="btn danger" type="button" id="importReplace">Replace existing data</button>
+      <button class="btn ghost" type="button" data-close>Cancel</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="app.js" defer></script>
+</body>
+</html>
