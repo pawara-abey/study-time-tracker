@@ -507,7 +507,7 @@ body.ready .ring-fg { animation: ringIn 1.3s var(--smooth) .15s backwards; }
 #splash {
   position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; overflow: hidden;
   background: var(--bg); pointer-events: none;
-  animation: splashOut .55s ease 1.75s forwards;
+  animation: splashOut .55s ease 2.15s forwards;
 }
 .splash-glow {
   position: absolute; inset: -20%;
@@ -588,3 +588,11 @@ body.ready .ring-fg { animation: ringIn 1.3s var(--smooth) .15s backwards; }
 .theme-opt.active .theme-swatch { transform: scale(1.12); }
 [data-theme="light"] .theme-swatch { border-color: rgba(20,24,40,.18); }
 
+
+/* Splash credit (bottom of the splash screen) */
+.splash-credit {
+  position: absolute; left: 0; right: 0; bottom: calc(28px + env(safe-area-inset-bottom, 0px));
+  text-align: center; font-size: .76rem; letter-spacing: .08em; color: var(--muted);
+  animation: fadeUp .8s ease 1s both;
+}
+.splash-credit b { color: var(--text); font-weight: 700; }

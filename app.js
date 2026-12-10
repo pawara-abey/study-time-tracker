@@ -1248,8 +1248,8 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
   const splash = document.getElementById("splash");
 
   // Page animations start when the splash begins to fade out
-  setTimeout(() => document.body.classList.add("ready"), splash ? 1700 : 0);
-  if (splash) setTimeout(() => splash.remove(), 2600);
+  setTimeout(() => document.body.classList.add("ready"), splash ? 2100 : 0);
+  if (splash) setTimeout(() => splash.remove(), 3000);
 
   const RIPPLE_TARGETS = ".btn, .icon-btn, .chips button, .segmented button, .item-actions button, .cal-cell:not(.blank), .fab, .bottom-nav a, .link-btn";
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -1326,3 +1326,4 @@ document.addEventListener("DOMContentLoaded", () => {
     showToast("Theme: " + ACCENTS.find(a => a.id === b.dataset.accent).name);
   });
 });
+
