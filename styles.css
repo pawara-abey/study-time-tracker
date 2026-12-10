@@ -596,3 +596,12 @@ body.ready .ring-fg { animation: ringIn 1.3s var(--smooth) .15s backwards; }
   animation: fadeUp .8s ease 1s both;
 }
 .splash-credit b { color: var(--text); font-weight: 700; }
+
+/* Splash credit v2: sits under the logo, smaller text */
+.splash-credit {
+  position: static;
+  margin-top: 8px;
+  font-size: .62rem;
+  letter-spacing: .06em;
+  white-space: nowrap;
+}
