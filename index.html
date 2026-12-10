@@ -14,11 +14,35 @@
     // Apply saved theme before first paint (prevents a white flash)
     try {
       var d = JSON.parse(localStorage.getItem("studyTracker.v1"));
-      if (d && d.settings && d.settings.theme) document.documentElement.dataset.theme = d.settings.theme;
+      if (d && d.settings && d.settings.theme) document.documentElement.dataset.theme = d.settings.theme; if (d && d.settings && d.settings.accent && d.settings.accent !== "lime") document.documentElement.dataset.accent = d.settings.accent;
     } catch (e) {}
   </script>
 </head>
 <body>
+
+<!-- ===== Splash screen (shown when the app opens) ===== -->
+<div id="splash" aria-hidden="true">
+  <div class="splash-glow"></div>
+  <div class="splash-card">
+    <svg class="splash-logo" viewBox="0 0 120 120">
+      <circle class="sl-track" cx="60" cy="60" r="44"/>
+      <circle class="sl-arc" cx="60" cy="60" r="44"/>
+      <path class="sl-hand" d="M60 60V36M60 60h17"/>
+    </svg>
+    <h1 class="splash-title">Study Tracker</h1>
+    <p class="splash-tag">Focus. Track. Grow.</p>
+  </div>
+</div>
+<script>
+  // Show the splash once per app launch. If already seen in this session, remove it.
+  try {
+    if (sessionStorage.getItem("splashSeen")) { document.getElementById("splash").remove(); }
+    else { sessionStorage.setItem("splashSeen", "1"); }
+  } catch (e) {}
+</script>
+
+<!-- ===== Animated glass background ===== -->
+<div class="bg-orbs" aria-hidden="true"><i></i><i></i><i></i></div>
 
 <!-- ===== Icon sprite (offline, no external library) ===== -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -246,6 +270,11 @@
       </div>
 
       <div class="card">
+        <h3>Color theme</h3>
+        <div class="theme-grid" id="accentPicker"></div>
+      </div>
+
+      <div class="card">
         <div class="section-head tight"><h3>Subjects</h3>
           <button class="link-btn" type="button" id="btnAddSubject">+ New</button></div>
         <div class="list" id="subjectList"></div>
@@ -362,3 +391,5 @@
 <script src="app.js" defer></script>
 </body>
 </html>
+
+

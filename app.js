@@ -32,7 +32,7 @@ let chosenColor = COLORS[0];
 function defaultState() {
   return {
     version: DATA_VERSION,
-    settings: { dailyTargetMinutes: 240, theme: "dark", defaultSubjectId: null, timeFormat: "24" },
+    settings: { dailyTargetMinutes: 240, theme: "dark", defaultSubjectId: null, timeFormat: "24", accent: "lime" },
     subjects: [],
     sessions: [],
     activeTimer: null
@@ -48,7 +48,7 @@ function normalizeState(raw) {
   if (Number.isInteger(s.dailyTargetMinutes) && s.dailyTargetMinutes > 0 && s.dailyTargetMinutes <= 1440) {
     base.settings.dailyTargetMinutes = s.dailyTargetMinutes;
   }
-  base.settings.theme = s.theme === "light" ? "light" : "dark";
+  base.settings.theme = s.theme === "light" ? "light" : "dark"; base.settings.accent = ACCENT_IDS.includes(s.accent) ? s.accent : "lime";
   base.settings.timeFormat = s.timeFormat === "12" ? "12" : "24";
   base.settings.defaultSubjectId = typeof s.defaultSubjectId === "string" ? s.defaultSubjectId : null;
 
@@ -197,7 +197,7 @@ function computeStreaks() {
 
 /* ---------- 5. Theme and UI helpers ---------- */
 function applyTheme(theme) {
-  document.documentElement.dataset.theme = theme;
+  document.documentElement.dataset.theme = theme; applyAccent();
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) meta.setAttribute("content", theme === "light" ? "#f6f7f9" : "#101114");
 }
@@ -1097,7 +1097,7 @@ function validateBackup(obj) {
 
   return {
     data: { settings: { dailyTargetMinutes: st.dailyTargetMinutes, theme: st.theme,
-              timeFormat: st.timeFormat || "24", defaultSubjectId: st.defaultSubjectId || null },
+              timeFormat: st.timeFormat || "24", defaultSubjectId: st.defaultSubjectId || null, accent: ACCENT_IDS.includes(st.accent) ? st.accent : "lime" },
             subjects, sessions },
     exportedAt: typeof obj.exportedAt === "string" ? obj.exportedAt : ""
   };
@@ -1240,3 +1240,89 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
     });
   });
 }
+
+/* =====================================================================
+   Part 5: UI effects (splash timing, ripple, haptic feedback)
+   ===================================================================== */
+(function () {
+  const splash = document.getElementById("splash");
+
+  // Page animations start when the splash begins to fade out
+  setTimeout(() => document.body.classList.add("ready"), splash ? 1700 : 0);
+  if (splash) setTimeout(() => splash.remove(), 2600);
+
+  const RIPPLE_TARGETS = ".btn, .icon-btn, .chips button, .segmented button, .item-actions button, .cal-cell:not(.blank), .fab, .bottom-nav a, .link-btn";
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  document.addEventListener("pointerdown", e => {
+    const el = e.target.closest(RIPPLE_TARGETS);
+    if (!el || el.disabled) return;
+
+    // Ripple starts exactly where the finger touched
+    const r = el.getBoundingClientRect();
+    const size = Math.max(r.width, r.height) * 2;
+    const dot = document.createElement("span");
+    dot.className = "ripple";
+    dot.style.width = dot.style.height = size + "px";
+    dot.style.left = (e.clientX - r.left - size / 2) + "px";
+    dot.style.top = (e.clientY - r.top - size / 2) + "px";
+    el.appendChild(dot);
+    dot.addEventListener("animationend", () => dot.remove());
+
+    // Small vibration (Android only; iPhone does not support it)
+    if (!reduceMotion && navigator.vibrate) {
+      try { navigator.vibrate(el.matches(".btn.primary, .fab") ? 14 : 8); } catch (err) {}
+    }
+  }, { passive: true });
+})();
+
+/* =====================================================================
+   Part 6: Color themes (accent colors + black and white)
+   ===================================================================== */
+const ACCENTS = [
+  { id: "lime",   name: "Lime",          a: "#b8f34a", b: "#8d65ff" },
+  { id: "ocean",  name: "Ocean",         a: "#38bdf8", b: "#6366f1" },
+  { id: "sunset", name: "Sunset",        a: "#fb923c", b: "#f43f5e" },
+  { id: "rose",   name: "Rose",          a: "#f472b6", b: "#a855f7" },
+  { id: "forest", name: "Forest",        a: "#4ade80", b: "#facc15" },
+  { id: "mono",   name: "Black & White", a: "#ffffff", b: "#111111", hard: true }
+];
+const ACCENT_IDS = ACCENTS.map(a => a.id);
+
+/* Sets <html data-accent="..."> . "lime" is the default, so it has no attribute. */
+function applyAccent() {
+  const id = state && ACCENT_IDS.includes(state.settings.accent) ? state.settings.accent : "lime";
+  if (id === "lime") delete document.documentElement.dataset.accent;
+  else document.documentElement.dataset.accent = id;
+}
+
+/* Draws the theme buttons in Settings */
+function renderAccentPicker() {
+  const box = $("accentPicker");
+  if (!box) return;
+  const current = state.settings.accent;
+  box.innerHTML = ACCENTS.map(a => {
+    const bg = a.hard
+      ? "linear-gradient(135deg," + a.a + " 50%," + a.b + " 50%)"
+      : "linear-gradient(135deg," + a.a + "," + a.b + ")";
+    return `<button type="button" class="theme-opt${a.id === current ? " active" : ""}" data-accent="${esc(a.id)}" aria-pressed="${a.id === current}">
+      <span class="theme-swatch" style="background:${bg}"></span>
+      <span class="theme-name">${esc(a.name)}</span></button>`;
+  }).join("");
+}
+
+extraRenderers.push(renderAccentPicker);
+
+document.addEventListener("DOMContentLoaded", () => {
+  const box = $("accentPicker");
+  if (!box) return;
+  box.addEventListener("click", e => {
+    const b = e.target.closest("button[data-accent]");
+    if (!b || !ACCENT_IDS.includes(b.dataset.accent)) return;
+    state.settings.accent = b.dataset.accent;
+    applyAccent();
+    saveState();
+    renderAccentPicker();
+    showToast("Theme: " + ACCENTS.find(a => a.id === b.dataset.accent).name);
+  });
+});
