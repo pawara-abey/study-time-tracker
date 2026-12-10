@@ -626,3 +626,10 @@ body.ready .ring-fg { animation: ringIn 1.3s var(--smooth) .15s backwards; }
   background: linear-gradient(90deg, var(--text), var(--primary));
   -webkit-background-clip: text; background-clip: text; color: transparent;
 }
+
+/* Splash credit v4: footer at the bottom of the splash screen */
+.splash-credit {
+  position: absolute; left: 0; right: 0;
+  bottom: calc(26px + env(safe-area-inset-bottom, 0px));
+  margin-top: 0; padding-top: 16px;
+}
