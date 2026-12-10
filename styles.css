@@ -605,3 +605,24 @@ body.ready .ring-fg { animation: ringIn 1.3s var(--smooth) .15s backwards; }
   letter-spacing: .06em;
   white-space: nowrap;
 }
+
+/* Splash credit v3: lower, two-line professional look */
+.splash-credit {
+  position: relative;
+  display: flex; flex-direction: column; align-items: center; gap: 5px;
+  margin-top: 46px; padding-top: 20px;
+  letter-spacing: normal; white-space: nowrap;
+}
+.splash-credit::before {
+  content: ""; position: absolute; top: 0; left: 50%; width: 52px; height: 1px; margin-left: -26px;
+  background: linear-gradient(90deg, transparent, var(--primary), transparent);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--primary) 60%, transparent);
+}
+.splash-credit .credit-role {
+  font-size: .56rem; font-weight: 600; letter-spacing: .24em; text-transform: uppercase; color: var(--muted);
+}
+.splash-credit .credit-name {
+  font-size: .82rem; font-weight: 700; letter-spacing: .12em;
+  background: linear-gradient(90deg, var(--text), var(--primary));
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
