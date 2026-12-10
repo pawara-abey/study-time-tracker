@@ -524,7 +524,7 @@ body.ready .ring-fg { animation: ringIn 1.3s var(--smooth) .15s backwards; }
 .sl-track { stroke: var(--line); }
 .sl-arc { stroke: var(--primary); stroke-dasharray: 276.5; stroke-dashoffset: 276.5; transform: rotate(-90deg); transform-origin: 60px 60px; animation: drawArc 1.1s cubic-bezier(.65,0,.35,1) .25s forwards; }
 @keyframes drawArc { to { stroke-dashoffset: 69; } }
-.sl-hand { stroke: var(--secondary); stroke-dasharray: 60; stroke-dashoffset: 60; animation: drawHand .6s ease .9s forwards; }
+.sl-hand { stroke: var(--secondary); stroke-dasharray: 50; stroke-dashoffset: 50; animation: drawHand .6s ease .9s forwards; }
 @keyframes drawHand { to { stroke-dashoffset: 0; } }
 .splash-title {
   font-size: 2.1rem; font-weight: 800; letter-spacing: .02em;
@@ -587,3 +587,4 @@ body.ready .ring-fg { animation: ringIn 1.3s var(--smooth) .15s backwards; }
 }
 .theme-opt.active .theme-swatch { transform: scale(1.12); }
 [data-theme="light"] .theme-swatch { border-color: rgba(20,24,40,.18); }
+

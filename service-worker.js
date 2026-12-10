@@ -1,7 +1,7 @@
 ﻿"use strict";
 /* Study Time Tracker - service worker
    To publish an update: change CACHE_VERSION (v1 -> v2), then push to GitHub. */
-const CACHE_VERSION = "v3";
+const CACHE_VERSION = "v4";
 const CACHE_NAME = "study-tracker-" + CACHE_VERSION;
 const CORE_FILES = [
   "./",
@@ -58,5 +58,6 @@ self.addEventListener("fetch", event => {
     )
   );
 });
+
 
 
